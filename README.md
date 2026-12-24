@@ -108,3 +108,21 @@ Views for screenshots: `?view=home|back|console|window`.
 - MISSION LOG button toggles the log itself: first press opens it
   (label becomes CLOSE LOG, button stays visible in the pinned room),
   second press on the same button closes it and returns to the room.
+
+### Stage (c) fix pass 2 (Jack's feedback)
+
+- Length approved at 16.4 m and kept; diameter enlarged again: hull
+  radius 5.4 → 6.6 m (diameter 10.8 → 13.2 m), centre height 3.3 m,
+  viewport/hatch openings, deck, stations (x ±4.95), docks, bounds,
+  POIs and the A* grid resized to match.
+- More side consoles + LED screen walls: five side console banks
+  (NAV, MISSION QUEUE, COMMS, PWR, O2 GEN) with MFDs, switch wings
+  and animated Picture-C LED walls, plus four high hull LED segments
+  (TELEMETRY, STAR CHART, SYSTEMS, DRIVE). Centre deck stays open.
+  The MISSION QUEUE wall reads the real local ticket counts — no
+  fake job data. LED redraws are staggered to keep uploads cheap.
+- Orbit controls inverted to grab-the-world (iPhone home-screen
+  style): drag/swipe left → scene moves right, right → left,
+  down → up, up → down. Pinch/scroll zoom, inertia, tap robot,
+  hold-to-carry (still follows the pointer), PATROL, RESET and the
+  MISSION LOG toggle are unchanged.
