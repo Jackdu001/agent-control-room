@@ -1,17 +1,22 @@
 # Agent Control Room
 
-A 3D cyberpunk room (Three.js / WebGL) where three AI agents live and work.
+A 3D cyberpunk spaceship control room (Three.js / WebGL) where three AI agents live and work.
 
 ## Stage (a) — room, lights, windows
 
-- Dark teal/navy hacker den: three empty workstations with multi-monitor rigs,
-  server racks with blinking lights, hanging cables, pipes, bookshelf, posters,
-  beat-up sofa, charging station, holographic planning table.
-- Front wall: two huge windows with animated rain on the glass; outside, a deep
-  neon city with stacked towers, animated abstract billboards and flying traffic.
+- Dark teal/navy ship interior: three empty workstations with multi-monitor rigs,
+  computer-core racks with blinking lights, hanging cables, pipes, bookshelf,
+  star-chart posters, beat-up sofa (crew lounge), charging/docking bay,
+  holographic planning table, storage lockers, wall control panels, glowing
+  floor guide strips, AIRLOCK / DECK 07 signage.
+- Front wall: two armored viewports with chamfered frames, accent light strips,
+  hazard-striped sills and edge-frosted glass, plus round portholes. Outside:
+  deep space — layered starfield, Milky Way band, purple/teal/orange nebulas,
+  a large spiral galaxy, a ringed planet, a moon, a rotating station, passing
+  ships with engine trails, drifting asteroids, occasional shooting stars.
 - One full wall is the LED MISSION WALL (dark standby, no job data yet).
-- Back wall: heavy sliding blast door. One cool white tube light, monitor glow,
-  neon spill, bloom, haze, fake floor reflections.
+- Back wall: airlock blast door with wheel and status lights. Cool white tube
+  light, monitor glow, nebula light spill, bloom, haze, wet floor reflections.
 - Camera: drag to orbit 360 degrees with inertia, tilt, scroll/pinch zoom,
   floor clamp, RESET VIEW button, walls blocking the view fade out.
 
