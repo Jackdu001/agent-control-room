@@ -71,3 +71,26 @@ Views for screenshots: `?view=home|back|console|window`.
   settles and returns to its station. Quick tap pulses a highlight ring
   (job panel is stage c). PATROL button flies the camera to each robot
   in turn, then back home.
+
+## Stage (c) — screens, menus, longer ship
+
+- Hull elongated along its axis (z −6.6…+6.6) and the three stations
+  staggered along it (MUSE aft, CLAUDE CODE mid, ANTIGRAVITY forward),
+  so the crew reads clearly without crowding; roaming space, POIs,
+  docks, pathfinding grid and home camera adjusted to match.
+- Crew HUD strip: portrait, status light, real current activity,
+  next queued job, last job (— until stage d completions). No usage
+  numbers (none readable automatically — never invented).
+- Tap a robot (or its HUD cell) for its job console: live 3D preview
+  of the actual robot model, command-line job input, model picker and
+  effort setting only where the real CLI supports them, DEPLOY button.
+  Verified 2026-12-24 in the VM: Claude Code `--model` aliases
+  sonnet/opus/fable and `--effort` low…max (`claude --help`);
+  Antigravity `agy models` lists Gemini Helium/Hydrogen tiers and
+  `agy --help` confirms `--effort`. Muse has no verifiable picker,
+  so it shows a fixed MUSE — CAPTAIN label.
+- DEPLOY creates a local QUEUED ticket (localStorage) only — clearly
+  labeled; real execution connects in stage (d). Mission wall and
+  station monitors show the real queue; MISSION LOG lists every
+  ticket with time/robot/status/text, filters by status and robot,
+  cancel for queued tickets. Scrolling shrinks the room pinned at top.
