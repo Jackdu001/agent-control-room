@@ -185,3 +185,10 @@ galaxy seed.
 
 CC0 Poly Haven PBR textures — see CREDITS.md. All other art is original and
 procedural. Three.js is MIT-licensed, loaded from CDN.
+
+## Authors
+
+Mission Control was built by Jack (Jackdu001) with Muse (Rocky) — Rocky
+and his subagents wrote the code. The Claude Code and Antigravity CLIs are
+runtime job executors: they were tested through DEPLOY tickets to prove the
+bridge works, but they did not author this project's code.
