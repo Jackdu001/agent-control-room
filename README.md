@@ -94,3 +94,17 @@ Views for screenshots: `?view=home|back|console|window`.
   station monitors show the real queue; MISSION LOG lists every
   ticket with time/robot/status/text, filters by status and robot,
   cancel for queued tickets. Scrolling shrinks the room pinned at top.
+
+### Stage (c) fix pass (Jack's feedback)
+
+- Ship wider and longer: hull radius 4.3 → 5.4 m, length 13.2 → 16.4 m
+  (z −8.2…+8.2), viewport opening widened, deck/ribs/lighting/dressing
+  spread to match.
+- Central console cluster pushed to the two sides: MUSE port-aft,
+  CLAUDE CODE starboard-mid, ANTIGRAVITY port-forward, each angled in
+  toward an open centre with a clear sightline to the holotable and
+  viewport. Robot homes, POIs, docks, obstacles, bounds and the A*
+  grid moved with the new geometry.
+- MISSION LOG button toggles the log itself: first press opens it
+  (label becomes CLOSE LOG, button stays visible in the pinned room),
+  second press on the same button closes it and returns to the room.

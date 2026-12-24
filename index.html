@@ -32,7 +32,7 @@ body{overflow-x:hidden}
 #logBtn{bottom:102px;color:#ffb84d;border:1px solid var(--pur)}
 #reset:active{background:var(--org);color:#05090B}
 #patrol:active,#patrol.on{background:var(--cyn);color:#05090B}
-#logBtn:active{background:var(--pur);color:#fff}
+#logBtn:active,#logBtn.on{background:var(--pur);color:#fff}
 #hint{position:absolute;left:14px;bottom:14px;z-index:5;color:rgba(160,255,220,.55);font-size:11px;letter-spacing:.12em;pointer-events:none}
 @keyframes glitchIn{0%{opacity:0;transform:translateX(14px) skewX(-4deg);filter:hue-rotate(70deg)}35%{opacity:1;transform:translateX(-5px) skewX(2deg)}60%{transform:translateX(2px)}100%{opacity:1;transform:none;filter:none}}
 #panel{position:fixed;z-index:20;right:12px;top:76px;width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 92px);overflow-y:auto;padding:14px 16px 16px;display:none}
@@ -82,11 +82,11 @@ select{background:#03100e;color:var(--ink);border:1px solid rgba(53,242,160,.5);
 <canvas id="c"></canvas>
 <div id="hud"></div>
 <div id="hint">DRAG ORBIT · SCROLL ZOOM · TAP A ROBOT FOR ITS CONSOLE · HOLD TO CARRY</div>
-<button id="logBtn" class="clip">MISSION LOG</button>
+<button id="logBtn" class="clip" aria-expanded="false">MISSION LOG</button>
 <button id="patrol" class="clip">PATROL</button>
 <button id="reset" class="clip">RESET VIEW</button>
 </div></div>
-<section id="logSection">
+<section id="logSection" hidden>
 <h2>MISSION LOG</h2>
 <div class="sub">EVERY TICKET · STAGE (C): QUEUED LOCALLY — REAL EXECUTION CONNECTS IN STAGE (D)</div>
 <div class="filters" id="logFilters"></div>
@@ -127,7 +127,7 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x010208);
-scene.fog=new THREE.FogExp2(0x030608,0.0026);
+scene.fog=new THREE.FogExp2(0x030608,0.0019);
 const camera=new THREE.PerspectiveCamera(54,1,.08,300);
 const pmrem=new THREE.PMREMGenerator(renderer);
 if(!qs.has('noenv'))scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
@@ -310,22 +310,23 @@ const starDiscTex=cnv(256,256,(g,w,h)=>{g.fillStyle='#01030c';g.fillRect(0,0,w,h
 /* ---------- lights: amber practicals vs teal shadow ---------- */
 scene.add(new THREE.HemisphereLight(0x2e5a5e,0x0a1214,.85));
 scene.add(new THREE.AmbientLight(0x1d3a3e,.7));
-const keySpot=new THREE.SpotLight(0xffd9a8,58,18,1.05,.8,1.3);
-keySpot.position.set(0,5.6,3.8);keySpot.target.position.set(0,.6,-1.2);
+const keySpot=new THREE.SpotLight(0xffd9a8,85,26,1.05,.8,1.3);
+keySpot.position.set(0,7.2,5.2);keySpot.target.position.set(0,.6,-1.6);
 keySpot.castShadow=quality!=='phone';keySpot.shadow.mapSize.set(1024,1024);
 keySpot.shadow.bias=-.0004;scene.add(keySpot,keySpot.target);
-const amberL=new THREE.PointLight(0xffa040,26,10,1.7);amberL.position.set(-2.2,3.4,2.6);scene.add(amberL);
-const amberR=new THREE.PointLight(0xffa040,26,10,1.7);amberR.position.set(2.2,3.4,-1.6);scene.add(amberR);
-const amberC=new THREE.PointLight(0xffb36a,20,9,1.7);amberC.position.set(0,3.8,.6);scene.add(amberC);
-const tealFill=new THREE.PointLight(0x2e8a8a,14,12,1.8);tealFill.position.set(0,2,5.8);scene.add(tealFill);
-const nebSpill=new THREE.PointLight(0x7a5fd0,22,16,1.6);nebSpill.position.set(-2,3,-7);scene.add(nebSpill);
-const planetSpill=new THREE.PointLight(0x4fb8b0,16,15,1.6);planetSpill.position.set(3.4,2.6,-7);scene.add(planetSpill);
-const holoLight=new THREE.PointLight(0x35c8f2,10,7,1.8);holoLight.position.set(0,1.8,-4.15);scene.add(holoLight);
+const amberL=new THREE.PointLight(0xffa040,34,13,1.7);amberL.position.set(-3.4,4.2,3.4);scene.add(amberL);
+const amberR=new THREE.PointLight(0xffa040,34,13,1.7);amberR.position.set(3.4,4.2,-2.2);scene.add(amberR);
+const amberC=new THREE.PointLight(0xffb36a,26,12,1.7);amberC.position.set(0,4.8,.8);scene.add(amberC);
+const tealFill=new THREE.PointLight(0x2e8a8a,18,15,1.8);tealFill.position.set(0,2.4,7.4);scene.add(tealFill);
+const nebSpill=new THREE.PointLight(0x7a5fd0,22,16,1.6);nebSpill.position.set(-2.5,3.6,-9);scene.add(nebSpill);
+const planetSpill=new THREE.PointLight(0x4fb8b0,16,15,1.6);planetSpill.position.set(4.2,3.2,-9);scene.add(planetSpill);
+const holoLight=new THREE.PointLight(0x35c8f2,10,7,1.8);holoLight.position.set(0,1.9,-5.4);scene.add(holoLight);
 
 /* ---------- CYLINDRICAL PRESSURE HULL ----------
-   Axis along z. Radius 4.3, centre height 2.15, z from -4.7 to +4.7.
-   Built as angular sectors so the sector blocking the camera fades. */
-const HULL={R:4.3,cy:2.15,z0:-6.6,z1:6.6}; /* stage c: elongated hull */
+   Axis along z. Radius 5.4, centre height 2.7, z from -8.2 to +8.2.
+   Built as angular sectors so the sector blocking the camera fades.
+   Stage (c) fix: wider + longer, stations pushed to port/starboard. */
+const HULL={R:5.4,cy:2.7,z0:-8.2,z1:8.2};
 const fadeSectors=[]; /* {mat, nx, ny} outward normal in xy */
 function hullSector(a0,a1,mat){
   const len=a1-a0;
@@ -346,7 +347,7 @@ for(let i=0;i<SECTORS;i++){
   hullSector(a0,a1,mat);}
 /* structural ribs following the curve */
 const ribMat=M.hullDark;
-for(const z of[-6.45,-4.9,-3.35,-1.8,-.25,1.3,2.85,4.4,5.95]){
+for(const z of[-7.9,-6.32,-4.74,-3.16,-1.58,0,1.58,3.16,4.74,6.32,7.9]){
   const rib=mesh(scene,new THREE.TorusGeometry(HULL.R-.09,.085,10,64),ribMat,0,HULL.cy,z);
   rib.castShadow=false;
   const lip=mesh(scene,new THREE.TorusGeometry(HULL.R-.2,.03,8,64),M.brushed,0,HULL.cy,z+.1);
@@ -368,16 +369,16 @@ for(let i=0;i<10;i++){const a=i/10*Math.PI*2+.31;
 for(const aDeg of[62,90,118]){
   const a=aDeg*Math.PI/180;
   const stripMat=glow(0xffe2b8,1.5);
-  const strip=box(scene,.16,.025,11.6,stripMat,
+  const strip=box(scene,.16,.025,15.4,stripMat,
     Math.cos(a)*(HULL.R-.16),HULL.cy+Math.sin(a)*(HULL.R-.16),0);
   strip.rotation.z=a-Math.PI/2;strip.castShadow=false;
-  box(scene,.24,.04,11.7,M.blackMetal,
+  box(scene,.24,.04,15.5,M.blackMetal,
     Math.cos(a)*(HULL.R-.1),HULL.cy+Math.sin(a)*(HULL.R-.1),0).rotation.z=a-Math.PI/2;
 }
 /* deck plate insert with curved edges */
 {
   const shape=new THREE.Shape();
-  const W=3.55,L=6.35,r=1.15;
+  const W=4.65,L=7.95,r=1.4;
   shape.moveTo(-W+r,-L);shape.lineTo(W-r,-L);shape.quadraticCurveTo(W,-L,W,-L+r);
   shape.lineTo(W,L-r);shape.quadraticCurveTo(W,L,W-r,L);
   shape.lineTo(-W+r,L);shape.quadraticCurveTo(-W,L,-W,L-r);
@@ -385,21 +386,21 @@ for(const aDeg of[62,90,118]){
   const deck=mesh(scene,new THREE.ExtrudeGeometry(shape,{depth:.14,bevelEnabled:false}),M.deck);
   deck.rotation.x=Math.PI/2;deck.position.y=.14;deck.castShadow=false;
   /* deck grates + tie-downs + guide strips */
-  for(const gx of[-2.9,2.9])for(let gz=-5.4;gz<=5.4;gz+=1.2){
+  for(const gx of[-3.95,3.95])for(let gz=-7.2;gz<=7.2;gz+=1.2){
     box(scene,.5,.02,.8,M.rubber,gx,.155,gz).castShadow=false;
     for(let s2=0;s2<5;s2++)box(scene,.44,.012,.05,M.darkMetal,gx,.17,gz-.3+s2*.15).castShadow=false;}
-  for(const gx of[-1.35,1.35]){
-    const strip=box(scene,.05,.012,12.2,glow(0x35F2A0,.9),gx,.16,0);strip.castShadow=false;}
-  const stripO=box(scene,5.6,.012,.05,glow(0xFF8A1F,.9),0,.16,5.55);stripO.castShadow=false;
-  for(let i=0;i<22;i++){const tx=R(-3.2,3.2),tz=R(-6,6);
+  for(const gx of[-1.6,1.6]){
+    const strip=box(scene,.05,.012,15.4,glow(0x35F2A0,.9),gx,.16,0);strip.castShadow=false;}
+  const stripO=box(scene,7.6,.012,.05,glow(0xFF8A1F,.9),0,.16,7.15);stripO.castShadow=false;
+  for(let i=0;i<30;i++){const tx=R(-4.2,4.2),tz=R(-7.6,7.6);
     const ring=mesh(scene,new THREE.TorusGeometry(.045,.012,6,14),M.brushed,tx,.16,tz);
     ring.rotation.x=Math.PI/2;ring.castShadow=false;}
   /* wet-look reflection streaks */
   const streakTex=cnv(128,128,(g)=>{const gr=g.createRadialGradient(64,64,4,64,64,64);
     gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');
     g.fillStyle=gr;g.fillRect(0,0,128,128);});
-  for(const[sx,sz,c,w2,d2]of[[-2.3,2.2,0xffa040,2.6,3.4],[2.3,-1.6,0xffa040,2.6,3.4],
-      [0,-3.6,0x35c8f2,2.2,2.6],[0,.4,0x9A1FFF,3,2.4]]){
+  for(const[sx,sz,c,w2,d2]of[[-3.4,3,0xffa040,3,4],[3.4,-2.2,0xffa040,3,4],
+      [0,-4.8,0x35c8f2,2.6,3],[0,.6,0x9A1FFF,3.6,2.8]]){
     const p=new THREE.Mesh(new THREE.PlaneGeometry(w2,d2),new THREE.MeshBasicMaterial(
       {map:streakTex,color:c,transparent:true,opacity:.16,depthWrite:false,
        blending:THREE.AdditiveBlending}));
@@ -428,23 +429,23 @@ function bulkhead(z,innerR,flip){
       HULL.cy+Math.sin(a)*(innerR+.42),z+(flip?.05:-.05),8);
     b.rotation.x=Math.PI/2;b.castShadow=false;}
   return ring;}
-bulkhead(HULL.z0,2.5,false);   /* front viewport opening */
-bulkhead(HULL.z1,1.42,true);   /* back hatch opening */
+bulkhead(HULL.z0,3.1,false);   /* front viewport opening */
+bulkhead(HULL.z1,1.65,true);   /* back hatch opening */
 /* viewport glass + struts */
 {
-  const glass=new THREE.Mesh(new THREE.CircleGeometry(2.5,64),
+  const glass=new THREE.Mesh(new THREE.CircleGeometry(3.1,64),
     new THREE.MeshPhysicalMaterial({color:0x9fd8e8,transparent:true,opacity:.07,
       roughness:.08,metalness:0,envMapIntensity:1.4,side:THREE.DoubleSide,depthWrite:false}));
   glass.position.set(0,HULL.cy,HULL.z0+.02);scene.add(glass);
   for(const aDeg of[90,210,330]){const a=aDeg*Math.PI/180;
-    const strut=box(scene,.1,2.5,.09,M.hullDark,Math.cos(a)*1.25,HULL.cy+Math.sin(a)*1.25,HULL.z0+.03);
+    const strut=box(scene,.1,3.1,.09,M.hullDark,Math.cos(a)*1.55,HULL.cy+Math.sin(a)*1.55,HULL.z0+.03);
     strut.rotation.z=a-Math.PI/2;}
   const hub=cyl(scene,.17,.17,.12,M.darkMetal,0,HULL.cy,HULL.z0+.03,20);
   hub.rotation.x=Math.PI/2;
-  labelPlate(scene,'VIEWPORT','FWD · DECK 07',0,HULL.cy+3.05,HULL.z0+.12,0,1.15,'#35F2A0');
+  labelPlate(scene,'VIEWPORT','FWD · DECK 07',0,HULL.cy+3.9,HULL.z0+.12,0,1.3,'#35F2A0');
 }
 /* circular hatch door: concentric ridged rings, wheel, porthole */
-const hatch=new THREE.Group();hatch.position.set(0,HULL.cy,HULL.z1-.04);scene.add(hatch);
+const hatch=new THREE.Group();hatch.position.set(0,HULL.cy,HULL.z1-.04);hatch.scale.setScalar(1.16);scene.add(hatch);
 {
   const door=cyl(hatch,1.42,1.42,.16,pbr('blue_metal_plate',0x7d8f96,.5,.7,2,2),0,0,0,48);door.rotation.x=Math.PI/2;
   for(const[rr,tt,mat]of[[1.3,.07,M.darkMetal],[1.08,.055,M.hullDark],[.86,.05,M.darkMetal],
@@ -584,17 +585,20 @@ function seat(parent,x,z,accent,warm){
   return g;}
 
 /* ---------- three cockpit stations integrated into hull ---------- */
+/* stations pushed to port/starboard, angled in toward the open centre:
+   MUSE port-aft, CLAUDE CODE starboard-mid, ANTIGRAVITY port-forward */
 const STATIONS=[
-  {name:'MUSE',sub:'CAPTAIN',x:-2.3,z:3.1,accent:0x9A1FFF,main:'#c07dff',acc:'#FF8A1F',seed:11,warm:false},
-  {name:'CLAUDE CODE',sub:'ENGINEER',x:0,z:1.15,accent:0xFF8A1F,main:'#ffb84d',acc:'#35F2A0',seed:23,warm:true},
-  {name:'ANTIGRAVITY',sub:'NAVIGATOR',x:2.3,z:-.8,accent:0x35c8f2,main:'#5fe8d8',acc:'#9A1FFF',seed:37,warm:false},
+  {name:'MUSE',sub:'CAPTAIN',x:-3.85,z:4.2,ry:-.58,accent:0x9A1FFF,main:'#c07dff',acc:'#FF8A1F',seed:11,warm:false},
+  {name:'CLAUDE CODE',sub:'ENGINEER',x:3.85,z:.6,ry:.58,accent:0xFF8A1F,main:'#ffb84d',acc:'#35F2A0',seed:23,warm:true},
+  {name:'ANTIGRAVITY',sub:'NAVIGATOR',x:-3.85,z:-3.0,ry:-.58,accent:0x35c8f2,main:'#5fe8d8',acc:'#9A1FFF',seed:37,warm:false},
 ];
 const stationQueueScreens=[];
 for(const st of STATIONS){
-  const g=new THREE.Group();scene.add(g);
-  seat(g,st.x,st.z,st.accent,st.warm);
+  const g=new THREE.Group();g.position.set(st.x,0,st.z);g.rotation.y=st.ry;
+  scene.add(g);g.updateMatrixWorld(true);
+  seat(g,0,0,st.accent,st.warm);
   /* console pedestal in front of seat */
-  const con=new THREE.Group();con.position.set(st.x,0,st.z-.92);g.add(con);
+  const con=new THREE.Group();con.position.set(0,0,-.92);g.add(con);
   rbox(con,1.25,.78,.52,.04,M.hullDark,0,.53,0);
   const slope=rbox(con,1.25,.07,.62,.02,M.composite,0,.95,.02);slope.rotation.x=-.42;
   box(con,1.1,.03,.02,glow(st.accent,1.15),0,.72,.27).castShadow=false;
@@ -603,39 +607,39 @@ for(const st of STATIONS){
     box(p,.7,.014,.01,M.rubber,0,.34-i*.05,.265).castShadow=false;}
   labelPlate(con,st.name,st.sub,0,.52,.275,0,.78,'#'+st.accent.toString(16).padStart(6,'0'));
   /* MFDs angled toward seat */
-  mfd(g,st.x-.36,1.52,st.z-1.02,-.28,.18,st.main,st.acc,st.seed,0,.56);
-  mfd(g,st.x+.36,1.52,st.z-1.02,-.28,-.18,st.main,st.acc,st.seed+5,1,.56);
-  {const topMfd=mfd(g,st.x,1.98,st.z-1.12,-.34,0,st.main,st.acc,st.seed+9,2,.5);
+  mfd(g,-.36,1.52,-1.02,-.28,.18,st.main,st.acc,st.seed,0,.56);
+  mfd(g,.36,1.52,-1.02,-.28,-.18,st.main,st.acc,st.seed+5,1,.56);
+  {const topMfd=mfd(g,0,1.98,-1.12,-.34,0,st.main,st.acc,st.seed+9,2,.5);
    stationQueueScreens.push(topMfd.children.find(c=>c.geometry&&c.geometry.type==='PlaneGeometry'))}
   /* overhead switch canopy above/front of seat */
-  switchPanel(g,st.x-.44,2.98,st.z-1.05,.92,0,9,6,st.accent);
-  switchPanel(g,st.x+.44,2.98,st.z-1.05,.92,0,9,6,st.accent);
-  switchPanel(g,st.x,3.3,st.z-.45,1.12,0,11,5,st.accent);
+  switchPanel(g,-.44,2.98,-1.05,.92,0,9,6,st.accent);
+  switchPanel(g,.44,2.98,-1.05,.92,0,9,6,st.accent);
+  switchPanel(g,0,3.3,-.45,1.12,0,11,5,st.accent);
   /* side switch wings */
-  switchPanel(g,st.x-.86,1.42,st.z-.55,-.3,.72,4,7,st.accent);
-  switchPanel(g,st.x+.86,1.42,st.z-.55,-.3,-.72,4,7,st.accent);
+  switchPanel(g,-.86,1.42,-.55,-.3,.72,4,7,st.accent);
+  switchPanel(g,.86,1.42,-.55,-.3,-.72,4,7,st.accent);
   /* support struts from hull */
   for(const sx of[-.62,.62]){
-    const strut=cyl(g,.03,.03,1.5,M.darkMetal,st.x+sx,2.6,st.z-1.05,10);
+    const strut=cyl(g,.03,.03,1.5,M.darkMetal,sx,2.6,-1.05,10);
     strut.rotation.x=.35;}
 }
 /* overhead spine panels along ceiling curve */
-for(let i=0;i<7;i++){
-  const z=-5.1+i*1.7;
-  switchPanel(scene,-1.15,5.78,z,1.25,.28,10,4,i%2?0xFF8A1F:0x35F2A0);
-  switchPanel(scene,1.15,5.78,z,1.25,-.28,10,4,i%2?0x35F2A0:0x9A1FFF);
-  switchPanel(scene,0,6.12,z+.7,1.45,0,12,3,0xffa028);
+for(let i=0;i<9;i++){
+  const z=-7+i*1.75;
+  switchPanel(scene,-1.45,7.35,z,1.25,.28,10,4,i%2?0xFF8A1F:0x35F2A0);
+  switchPanel(scene,1.45,7.35,z,1.25,-.28,10,4,i%2?0x35F2A0:0x9A1FFF);
+  switchPanel(scene,0,7.72,z+.7,1.45,0,12,3,0xffa028);
 }
 
 /* ---------- mission wall: curved hull display segment (left) ---------- */
 {
-  const geo=new THREE.CylinderGeometry(HULL.R-.22,HULL.R-.22,7.4,24,1,true,
+  const geo=new THREE.CylinderGeometry(HULL.R-.22,HULL.R-.22,9.4,24,1,true,
     Math.PI/2-3.0,.94);
   missionTex.center.set(.5,.5);missionTex.rotation=Math.PI/2;
   missionTex.wrapS=missionTex.wrapT=THREE.RepeatWrapping;missionTex.repeat.x=1;
   const disp=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:missionTex,side:THREE.BackSide}));
-  disp.rotation.x=Math.PI/2;disp.position.set(0,HULL.cy,-.6);scene.add(disp);
-  for(const dz of[-4.32,3.12]){
+  disp.rotation.x=Math.PI/2;disp.position.set(0,HULL.cy,-.8);scene.add(disp);
+  for(const dz of[-5.52,3.92]){
     const arc=mesh(scene,new THREE.TorusGeometry(HULL.R-.22,.035,8,40,.94),
       glow(0xFF8A1F,1.1),0,HULL.cy,dz);
     arc.rotation.z=2.06;arc.castShadow=false;}
@@ -650,7 +654,7 @@ function paddedPanel(aDeg,z,w=1.5,h=1.15){
     envMapIntensity:.25});
   const p=rbox(g,w,.09,h,.04,mat,0,0,0);
   return g;}
-for(const[a,z]of[[168,-5.2],[168,4.4],[12,-5.2],[12,4.4],[150,5.6],[30,5.6],[195,-2.2],[-15,-2.2],[168,.6],[12,.6]])
+for(const[a,z]of[[168,-6.6],[168,5.8],[12,-6.6],[12,5.8],[150,7.2],[30,7.2],[195,-2.8],[-15,-2.8],[168,.8],[12,.8],[168,-3.4],[12,3.6]])
   paddedPanel(a,z,R(1.3,1.7),R(1.0,1.3));
 /* exposed colorful wiring bundles + iridescent metal behind open panels */
 function wireBundle(points,colors,r=.022){
@@ -661,14 +665,14 @@ function wireBundle(points,colors,r=.022){
     const tube=mesh(scene,new THREE.TubeGeometry(curve,32,r,6),
       std(colors[i],.55,.35));
     tube.castShadow=false;}}
-wireBundle([[-3.9,3.4,-6],[-4.05,2.9,-3.8],[-3.95,3.2,-1.2],[-4.05,2.8,1.6],[-3.9,3.2,4],[-3.85,3.3,5.8]],
+wireBundle([[-5,4.2,-7.6],[-5.15,3.7,-4.8],[-5.05,4,-1.6],[-5.15,3.6,2],[-5,4,5.2],[-4.95,4.1,7.4]],
   [0xc8402e,0xe8a028,0x2e7fc8,0x35b878,0x9a4fd0]);
-wireBundle([[3.9,3.5,-6],[4.05,3.0,-3.6],[3.95,3.35,-.8],[4.05,2.9,2],[3.9,3.3,4.2],[3.85,3.4,5.9]],
+wireBundle([[5,4.3,-7.6],[5.15,3.8,-4.6],[5.05,4.15,-1],[5.15,3.7,2.6],[5,4.1,5.4],[4.95,4.2,7.5]],
   [0xe8a028,0xc8402e,0x35b878,0x2e7fc8]);
-wireBundle([[-2.6,5.5,-6.1],[-1.4,5.95,-3.4],[0,6.05,0],[1.4,5.95,3.4],[2.6,5.5,6.1]],
+wireBundle([[-3.2,7,-7.7],[-1.7,7.5,-4.2],[0,7.62,0],[1.7,7.5,4.2],[3.2,7,7.7]],
   [0xc8402e,0xe8a028,0x2e7fc8,0xd8d8d8],.026);
 /* open panel bays with iridescent innards */
-for(const[aDeg,z]of[[158,-1.4],[22,-1.4],[142,4.8],[38,4.8],[158,-5.4],[22,5.6]]){
+for(const[aDeg,z]of[[158,-1.8],[22,-1.8],[142,6.2],[38,6.2],[158,-6.8],[22,7.2],[158,2.6],[22,-5.2]]){
   const a=aDeg*Math.PI/180;
   const g=new THREE.Group();
   g.position.set(Math.cos(a)*(HULL.R-.3),HULL.cy+Math.sin(a)*(HULL.R-.3),z);
@@ -691,9 +695,9 @@ function pouch(aDeg,z,mat,label){
   box(g,.4,.03,.1,glow(0xffa028,.8),0,-.17,.2).castShadow=false;
   if(label){const lp=labelPlate(g,label,'',0,-.17,0,0,.5,'#FF8A1F');lp.rotation.x=Math.PI/2;}
   return g;}
-pouch(176,1.6,M.pouch);pouch(176,4.9,M.pouch2);
-pouch(4,-2.6,M.pouch2);pouch(4,2.4,M.pouch);
-pouch(205,5.4,M.pouch);pouch(-25,-4.6,M.pouch2);
+pouch(176,2,M.pouch);pouch(176,6.4,M.pouch2);
+pouch(4,-3.4,M.pouch2);pouch(4,3.2,M.pouch);
+pouch(205,7,M.pouch);pouch(-25,-6,M.pouch2);
 function equipModule(aDeg,z,accent,label){
   const a=aDeg*Math.PI/180;
   const g=new THREE.Group();
@@ -706,25 +710,25 @@ function equipModule(aDeg,z,accent,label){
       chance(.6)?0xffa028:accent,.022,chance(.4)?R(1,3):null);}
   const lp=labelPlate(g,label,'',0,-.35,0,0,.62,'#35F2A0');lp.rotation.x=Math.PI/2;
   return g;}
-equipModule(174,-5.7,0x9A1FFF,'COMMS');equipModule(6,-5.7,0x35c8f2,'NAV');
-equipModule(200,.4,0xFF8A1F,'PWR');equipModule(-20,4.6,0x35F2A0,'O2 GEN');
+equipModule(174,-7.3,0x9A1FFF,'COMMS');equipModule(6,-7.3,0x35c8f2,'NAV');
+equipModule(200,.6,0xFF8A1F,'PWR');equipModule(-20,6,0x35F2A0,'O2 GEN');
 /* handrails following hull curve + ladder by hatch */
 for(const side of[-1,1]){
   const pts=[];
-  for(let z=-6;z<=6;z+=.75){
+  for(let z=-7.6;z<=7.6;z+=.8){
     const a=(side<0?168:12)*Math.PI/180;
     pts.push(new THREE.Vector3(Math.cos(a)*(HULL.R-.48),
       HULL.cy+Math.sin(a)*(HULL.R-.48),z));}
   const rail=mesh(scene,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.028,8),M.brushed);
   rail.castShadow=false;
-  for(let z=-5.7;z<=6;z+=1.55){
+  for(let z=-7.3;z<=7.6;z+=1.55){
     const a=(side<0?168:12)*Math.PI/180;
     const post=cyl(scene,.018,.018,.3,M.darkMetal,
       Math.cos(a)*(HULL.R-.36),HULL.cy+Math.sin(a)*(HULL.R-.36),z,8);
     post.rotation.z=a-Math.PI/2;post.castShadow=false;}
 }
 {
-  const lad=new THREE.Group();lad.position.set(-2.5,0,5.95);scene.add(lad);
+  const lad=new THREE.Group();lad.position.set(-3.1,0,7.55);scene.add(lad);
   for(const sx of[-.24,.24])cyl(lad,.026,.026,3.1,M.brushed,sx,1.7,0,10);
   for(let i=0;i<8;i++){const rung=cyl(lad,.02,.02,.48,M.darkMetal,0,.45+i*.38,0,8);
     rung.rotation.z=Math.PI/2;}
@@ -745,9 +749,9 @@ function porthole(aDeg,z){
     const b=cyl(g,.02,.02,.05,M.chrome,Math.cos(aa)*.4,Math.sin(aa)*.4,.03,8);
     b.rotation.x=Math.PI/2;b.castShadow=false;}
   return g;}
-porthole(140,-4.5);porthole(40,-4.5);porthole(128,5.1);porthole(52,5.1);porthole(40,.4);
+porthole(140,-5.8);porthole(40,-5.8);porthole(128,6.6);porthole(52,6.6);porthole(40,.6);porthole(140,1.8);
 /* holotable centre */
-const holo=new THREE.Group();holo.position.set(0,0,-4.15);scene.add(holo);
+const holo=new THREE.Group();holo.position.set(0,0,-5.4);scene.add(holo);
 {
   contactShadow(holo,2.1,2.1,0,0,.55);
   cyl(holo,.78,.92,.72,M.hullDark,0,.5,0,28);
@@ -759,7 +763,7 @@ const holo=new THREE.Group();holo.position.set(0,0,-4.15);scene.add(holo);
     led(holo,Math.cos(a)*.84,.72,Math.sin(a)*.84,i%2?0xffa028:0x35F2A0,.03,1.5+i*.3);}
   labelPlate(holo,'NAV HOLO','',0,.48,.93,0,.66,'#35F2A0');
 }
-const holoCore=new THREE.Group();holoCore.position.set(0,1.62,-4.15);scene.add(holoCore);
+const holoCore=new THREE.Group();holoCore.position.set(0,1.62,-5.4);scene.add(holoCore);
 {
   const wire=mesh(holoCore,new THREE.IcosahedronGeometry(.42,1),
     new THREE.MeshBasicMaterial({color:0x35c8f2,wireframe:true,transparent:true,opacity:.75}));
@@ -988,7 +992,7 @@ function glowSprite(color,scale,op=.5){
     opacity:op,depthWrite:false,blending:THREE.AdditiveBlending}));
   s.scale.set(scale,scale,1);return s;}
 /* charging dock pads (idle POI) */
-const DOCKS=[[-2.82,4.7,0x9A1FFF],[2.82,.9,0x35c8f2],[2.82,3.1,0xFF8A1F]];
+const DOCKS=[[-3.95,6.1,0x9A1FFF],[3.95,-4.7,0x35c8f2],[3.95,3.5,0xFF8A1F]];
 for(const[dx,dz,dc]of DOCKS){
   const pad=cyl(scene,.42,.48,.07,M.hullDark,dx,.19,dz,24);pad.castShadow=false;
   const ring=mesh(scene,new THREE.TorusGeometry(.34,.018,8,36),glow(dc,1.25),dx,.24,dz);
@@ -997,9 +1001,9 @@ for(const[dx,dz,dc]of DOCKS){
     cyl(scene,.022,.022,.34,M.darkMetal,dx+Math.cos(a)*.4,.36,dz+Math.sin(a)*.4,8);
     led(scene,dx+Math.cos(a)*.4,.55,dz+Math.sin(a)*.4,dc,.024,1.6+i*.5);}
 }
-const OBSTACLES=STATIONS.map(st=>({x0:st.x-.94,x1:st.x+.94,z0:st.z-1.37,z1:st.z+.67}));
-const CIRCLES=[{x:0,z:-4.15,r:1.12},{x:-2.5,z:5.95,r:.42}]; /* holotable, ladder */
-const BOUNDS={x:3.02,z0:-5.72,z1:5.72};
+const OBSTACLES=STATIONS.map(st=>({x0:st.x-1.25,x1:st.x+1.25,z0:st.z-1.25,z1:st.z+1.25}));
+const CIRCLES=[{x:0,z:-5.4,r:1.12},{x:-3.1,z:7.55,r:.42}]; /* holotable, ladder */
+const BOUNDS={x:4.15,z0:-7.35,z1:7.35};
 function blocked(x,z,pad=.34){
   if(Math.abs(x)>BOUNDS.x||z<BOUNDS.z0||z>BOUNDS.z1)return true;
   for(const o of OBSTACLES)
@@ -1008,9 +1012,9 @@ function blocked(x,z,pad=.34){
   return false;}
 /* A* over deck grid so robots never cross furniture */
 function findPath(sx,sz,tx,tz){
-  const step=.26,gx=v=>Math.round((v+3.25)/step),gz=v=>Math.round((v+6)/step);
-  const W=gx(3.25)+1,H=gz(6)+1;
-  const cell=(i,j)=>[-3.25+i*step,-6+j*step];
+  const step=.26,gx=v=>Math.round((v+4.42)/step),gz=v=>Math.round((v+7.62)/step);
+  const W=gx(4.42)+1,H=gz(7.62)+1;
+  const cell=(i,j)=>[-4.42+i*step,-7.62+j*step];
   const free=(i,j)=>{if(i<0||j<0||i>=W||j>=H)return false;
     const[x,z]=cell(i,j);return!blocked(x,z,.3);};
   let si=gx(sx),sj=gz(sz),ti=gx(tx),tj=gz(tz);
@@ -1251,7 +1255,7 @@ function buildAntigravity(){
   const halo=glowSprite(0x35e8d8,1.05,.36);halo.position.y=-.3;body.add(halo);
   return{g,body,parts:{wings,cone,halo}};}
 /* --- crew definitions + idle life --- */
-const STATION_FRONT=[[-2.3,1.15],[0,-.85],[2.3,-2.75]];
+const STATION_FRONT=[[-2.75,2.55],[2.75,-1.05],[-2.75,-4.65]];
 const CREW=[
  {id:'muse',name:'MUSE',accent:0x9A1FFF,css:'#c07dff',build:buildMuse,
   home:STATION_FRONT[0],baseY:1.92,travelY:2.05,speed:.62,turn:1.7,tagY:.92,radius:.5,
@@ -1264,16 +1268,17 @@ const CREW=[
   travelLabel:'Gliding over'},
 ];
 const POIS=[
- {x:1.55,z:-4.15,label:'At the holotable',face:[0,-4.15],w:3},
- {x:-1.55,z:-4.15,label:'At the holotable',face:[0,-4.15],w:3},
- {x:.9,z:-5.45,label:'Watching the stars',face:[.9,-8],w:3},
- {x:-1.15,z:-5.4,label:'Watching the stars',face:[-1.15,-8],w:3},
- {x:0,z:5.25,label:'Checking the airlock',face:[0,7.5],w:2},
- {x:-2.82,z:4.05,label:'Charging',face:[-2.82,4.7],w:2},
- {x:2.82,z:2.45,label:'Charging',face:[2.82,3.1],w:2},
- {x:2.82,z:.25,label:'Charging',face:[2.82,.9],w:1},
- {x:-1.7,z:-1.9,label:'Checking the deck',face:[-3,-1.9],w:2},
- {x:1.7,z:4.3,label:'Checking the deck',face:[3,4.3],w:2},
+ {x:1.7,z:-5.4,label:'At the holotable',face:[0,-5.4],w:3},
+ {x:-1.7,z:-5.4,label:'At the holotable',face:[0,-5.4],w:3},
+ {x:1.1,z:-6.95,label:'Watching the stars',face:[1.1,-10],w:3},
+ {x:-1.3,z:-6.9,label:'Watching the stars',face:[-1.3,-10],w:3},
+ {x:0,z:6.8,label:'Checking the airlock',face:[0,10],w:2},
+ {x:-3.95,z:5.35,label:'Charging',face:[-3.95,6.1],w:2},
+ {x:3.95,z:2.75,label:'Charging',face:[3.95,3.5],w:2},
+ {x:3.95,z:-3.95,label:'Charging',face:[3.95,-4.7],w:1},
+ {x:-2.4,z:-.8,label:'Checking the deck',face:[-4.4,-.8],w:2},
+ {x:2.4,z:5.4,label:'Checking the deck',face:[4.4,5.4],w:2},
+ {x:0,z:1.4,label:'Checking the deck',face:[0,-4],w:2},
 ];
 const robots=[];
 CREW.forEach((def,idx)=>{
@@ -1296,7 +1301,7 @@ CREW.forEach((def,idx)=>{
     faceTarget:null,phase:Math.random()*20,gait:0,pulseT:0,grabbed:false,
     dropY:null,lastPoi:null,scanBase:Math.PI};
   if(POSE){
-    const poses=[[-1.7,2.0,.9],[-.95,0,-2.6],[1.35,1.25,-4.9]];
+    const poses=[[-2.5,2.0,2.2],[1.7,0,-1.9],[-1.3,1.25,-5.95]];
     r.pos.set(...poses[idx]);r.heading=.22*(idx-1);
     r.activity=['Scanning the deck','Checking the deck','Watching the stars'][idx];
     r.pauseT=1e9;}
@@ -1314,10 +1319,10 @@ function sendRobot(r,tx,tz,label,face){
 function pickPoi(r){
   const opts=[];
   const home={x:r.def.home[0],z:r.def.home[1],label:'At my station',
-    face:[r.def.home[0],-6],w:3};
+    face:[0,-4],w:3};
   opts.push(home);
   STATION_FRONT.forEach((s,i)=>{if(i!==r.idx)
-    opts.push({x:s[0],z:s[1],label:'Visiting '+CREW[i].name,face:[s[0],-6],w:2});});
+    opts.push({x:s[0],z:s[1],label:'Visiting '+CREW[i].name,face:[STATIONS[i].x,STATIONS[i].z],w:2});});
   opts.push(...POIS);
   let total=0;for(const o of opts)total+=o.w;
   let roll=Math.random()*total,chosen=opts[0];
@@ -1505,18 +1510,18 @@ function releaseRobot(r,tapped){
   /* next pickPoi returns it to routine; bias home first */
   r.lastPoi=null;
   setTimeout(()=>{if(r.state==='pause'&&!r.grabbed)
-    sendRobot(r,r.def.home[0],r.def.home[1],'At my station',[r.def.home[0],-6]);},650);}
+    sendRobot(r,r.def.home[0],r.def.home[1],'At my station',[0,-4]);},650);}
 
 
 /* ---------- camera orbit + hull fade ---------- */
 const VIEWS={
-  home:{az:.13,el:.3,r:6.8,t:[0,1.62,-1.2]},
-  back:{az:Math.PI-.22,el:.24,r:6.3,t:[0,1.9,.6]},
-  console:{az:.85,el:.16,r:3.8,t:[-2,1.65,2.2]},
-  window:{az:.05,el:.06,r:5.2,t:[0,2.35,-5.7]},
-  muse:{az:.3,el:.14,r:2.4,t:[-1.7,2.0,.9]},
-  claude:{az:-.4,el:.3,r:2.2,t:[-.95,.45,-2.6]},
-  antigravity:{az:-.45,el:.15,r:2.7,t:[1.35,1.25,-4.9]},
+  home:{az:.1,el:.31,r:9.3,t:[0,1.7,-1.3]},
+  back:{az:Math.PI-.2,el:.23,r:7.9,t:[0,2,.9]},
+  console:{az:.85,el:.16,r:4,t:[-3.4,1.65,3.6]},
+  window:{az:.05,el:.06,r:6.4,t:[0,2.7,-7.3]},
+  muse:{az:.3,el:.14,r:2.4,t:[-2.5,2.0,2.2]},
+  claude:{az:-.4,el:.3,r:2.2,t:[1.7,.45,-1.9]},
+  antigravity:{az:-.45,el:.15,r:2.7,t:[-1.3,1.25,-5.95]},
 };
 const viewName=qs.get('view')||'home';
 const V=VIEWS[viewName]||VIEWS.home;
@@ -1839,7 +1844,7 @@ document.getElementById('deploy').addEventListener('click',()=>{
   document.getElementById('jobText').value='';
   /* robot heads to its station to await orders (honest: queued, not working) */
   sendRobot(panelRobot,panelRobot.def.home[0],panelRobot.def.home[1],
-    'Awaiting orders',[panelRobot.def.home[0],-8]);
+    'Awaiting orders',[0,-4]);
   refreshAll();
 });
 /* ---- scrolling shrinks the room, pinned at top ---- */
@@ -1850,8 +1855,20 @@ function onScroll(){
   if(Math.abs(roomWrap.clientHeight-h)>2){roomWrap.style.height=h+'px';resize();}
 }
 addEventListener('scroll',()=>requestAnimationFrame(onScroll),{passive:true});
-document.getElementById('logBtn').addEventListener('click',()=>{
-  document.getElementById('logSection').scrollIntoView({behavior:'smooth'});});
+/* MISSION LOG button toggles the log open/closed itself; it lives in the
+   sticky room wrap, so it stays visible while the log is open. */
+const logBtn=document.getElementById('logBtn'),logSection=document.getElementById('logSection');
+let logOpen=false;
+function setLog(open){
+  logOpen=open;logSection.hidden=!open;
+  logBtn.textContent=open?'CLOSE LOG':'MISSION LOG';
+  logBtn.classList.toggle('on',open);
+  logBtn.setAttribute('aria-expanded',String(open));
+  if(open){logSection.scrollIntoView({behavior:'auto'});onScroll();}
+  else{scrollTo({top:0,behavior:'auto'});roomWrap.style.height='';resize();}
+}
+logBtn.addEventListener('click',()=>setLog(!logOpen));
+window.__logOpen=()=>logOpen;
 buildLogFilters();refreshAll();
 window.__acr={tickets:()=>tickets,openPanel:i=>openPanel(robots[i]),
   deploy:(i,text)=>{openPanel(robots[i]);
@@ -1936,7 +1953,7 @@ function animate(){
     sh.g.rotation.y=sh.speed>0?0:Math.PI;
     if(sh.g.position.x>40)sh.g.position.x=-40;
     if(sh.g.position.x<-40)sh.g.position.x=40;}
-  keySpot.intensity=58+Math.sin(elapsed*23)*1.1+Math.sin(elapsed*3.7)*1.6;
+  keySpot.intensity=85+Math.sin(elapsed*23)*1.1+Math.sin(elapsed*3.7)*1.6;
   if((elapsed*2|0)!==animate._hudTick){animate._hudTick=elapsed*2|0;refreshHud();}
   composer.render();
   renderPreview(dt,elapsed);
