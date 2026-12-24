@@ -2,32 +2,41 @@
 
 A 3D cyberpunk spaceship control room (Three.js / WebGL) where three AI agents live and work.
 
-## Stage (a) — ship interior, lights, viewports
+## Stage (a) — cylindrical pressure-hull cockpit
 
-Redesigned as an engineered, lived-in spacecraft interior (functional ship
-design language, original design — no office/apartment furniture):
+Rebuilt as a cylindrical spacecraft cockpit (original design inspired by the
+Project Hail Mary film ship language — no copied logos, text or characters):
 
-- Pressure-hull architecture: structural ribs and beams, angled lower hull
-  panels, segmented wall panels with rivets and conduits, recessed ceiling
-  light strips, ducting and cable trays.
-- Three hull-integrated console pods (MUSE purple, CLAUDE CODE orange,
-  ANTIGRAVITY blue-green): wraparound curved display arrays, angled touch
-  glass, physical switch banks, dials, joysticks, equipment-bay doors, and
-  acceleration-style seats on floor rails with harness, armrest controls and
-  footrest bars (Antigravity gets a docking cradle instead of a seat).
-- Ship systems instead of furniture: stowage locker bank (EVA gear, spares,
-  med kit), tool wall with workbench and vise, galley nook, drive-spare
-  module rack, secured stowage crates with tie-down straps, zero-g handholds,
-  computer-core racks, docking/charging bay, holographic planning table,
-  LED MISSION WALL (dark standby, no job data yet), airlock blast door.
-- Two armored viewports onto darker, high-contrast deep space: layered
-  starfield, Milky Way band, nebulas, spiral galaxy, ringed planet, moon,
-  rotating station, passing ships, asteroids, shooting stars.
-- Desaturated teal-grey hull palette with restrained neon accents, CC0 PBR
-  textures (see CREDITS.md), ACES tone mapping, soft shadows, restrained
-  bloom, wet floor reflections, phone auto-quality scaling.
-- Camera: drag to orbit 360 degrees with inertia, tilt, scroll/pinch zoom,
-  floor clamp, RESET VIEW button, walls/ribs blocking the view fade out.
+- True cylindrical pressure hull: curved walls wrapping into a curved ceiling,
+  segmented hull rings/ribs with bolts, longitudinal stringers, deck plate
+  insert with curved edges, grates, tie-down rings and guide strips. No flat
+  apartment walls or rectangular room corners. Hull sectors and bulkheads
+  blocking the camera fade out.
+- Three cockpit stations integrated into the hull (MUSE purple, CLAUDE CODE
+  orange, ANTIGRAVITY blue-green): captain seats with orange harness straps,
+  overhead and side switch panels densely packed with hundreds of instanced
+  amber/green/accent backlit buttons, toggles and indicator blocks, small
+  chunky MFD screens with physical bezel buttons and knobs, side consoles,
+  joysticks.
+- Circular aft hatch/airlock with concentric ridged rings, orange accent ring,
+  wheel and star porthole; large forward viewport plus round hull portholes.
+- Mission wall as a curved hull display segment; quilted padded fabric hull
+  panels; exposed colorful wiring bundles and iridescent equipment bays;
+  stowage pouches, labeled equipment modules, handrails, ladder, holotable.
+- Warm amber practical light vs teal-green shadow, circadian ceiling strips,
+  nebula spill through the viewport, CC0 PBR textures (see CREDITS.md), ACES
+  tone mapping, soft shadows, restrained bloom, phone auto-quality scaling.
+
+## Living seeded space
+
+The space outside is procedural and seeded by the current hour
+(`?seed=N` overrides): revisiting later shows a different star system —
+different starfield, constellations (connected star patterns), nebula
+colors/positions, galaxy placement, planet colors/position/ring tilt, moon.
+While open it evolves: stars twinkle and parallax-drift, the planet slowly
+moves and rotates, the galaxy drifts, nebulas shimmer, ships pass, and
+shooting stars appear occasionally. It should feel like travelling through
+changing space, not a static backdrop.
 
 No robots yet (stage b), no menus/HUD/job panels yet (stage c).
 
@@ -41,3 +50,5 @@ python3 -m http.server 8734
 ```
 
 Three.js 0.160.0 loads from the jsDelivr CDN via importmap.
+Camera: drag to orbit, scroll/pinch zoom, RESET VIEW button.
+Views for screenshots: `?view=home|back|console|window`.
