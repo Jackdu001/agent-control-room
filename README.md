@@ -52,3 +52,22 @@ python3 -m http.server 8734
 Three.js 0.160.0 loads from the jsDelivr CDN via importmap.
 Camera: drag to orbit, scroll/pinch zoom, RESET VIEW button.
 Views for screenshots: `?view=home|back|console|window`.
+
+## Stage (b) — the crew: three robots + movement
+
+- MUSE (purple/gold): floating sphere drone, one big glowing eye, slowly
+  turning node ring, two articulated tool arms; floats high, bobs, scans.
+- CLAUDE CODE (orange): low six-legged crab mech with tripod gait, two
+  precise claws, terminal screen face, antennae; scuttles in bursts.
+- ANTIGRAVITY (blue-green): manta hover bot, bending two-segment wings,
+  thruster glow cone underneath, never touches the floor; glides in wide
+  arcs and banks into turns.
+- Idle life: A* pathfinding over the deck (never through stations,
+  holotable or each other), visiting the holotable, viewport, airlock,
+  charging docks and each other's stations, pausing and looking around.
+  Holographic name tags show name + current idle activity. No invented
+  jobs — real job states arrive in stage (d).
+- Press-and-hold a robot to pick it up and carry it; release and it
+  settles and returns to its station. Quick tap pulses a highlight ring
+  (job panel is stage c). PATROL button flies the camera to each robot
+  in turn, then back home.
